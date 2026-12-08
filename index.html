@@ -28,6 +28,7 @@
   --S:#ea8aa9; --S-soft:#43222e; --D:#b79ae0; --D-soft:#30264a; --E:#ec8a62; --E-soft:#43261b; --G:#a9b8c6; --G-soft:#29313a;
   --good:#6cc07a; --good-soft:#1e3a22; --bad:#f07a63; --bad-soft:#44221b; color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
 .wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -54,7 +55,8 @@ button{font-family:var(--body)}
 .taj[aria-pressed="true"]{border-color:var(--c);background:var(--s)}
 .taj[aria-pressed="true"]::before{background:var(--c)}
 .taj.all::before{display:none}
-a.taj::before{background:var(--c)}
+.jump a.taj{border-radius:10px;border:0;background:var(--s);color:var(--c);font-size:.88rem;padding:6px 10px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.jump a.taj::before{display:none}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{font:700 .92rem var(--body);padding:8px 16px;border:none;background:var(--card);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;min-height:40px}
 .seg button+button{border-left:2px solid var(--line)}
@@ -142,7 +144,10 @@ a.taj::before{background:var(--c)}
     .note{font-size:.85rem;color:var(--muted);margin:0}
     @media (max-width:520px){.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
     </style>
-    <div class="tajak" id="jump" aria-label="Ugrás tájra"></div>
+    <div>
+      <p class="lbl">Ugrás egy tájhoz:</p>
+      <div class="tajak jump" id="jump" aria-label="Ugrás tájra"></div>
+    </div>
     <div class="panel">
       <h2>Rekordok</h2>
       <table class="rec"><tbody id="rec"></tbody></table>
