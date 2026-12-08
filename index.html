@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Magyarország tájai kikérdező</title>
+<meta name="claude:search" content="Földrajz gyakorló app Magyarország hat nagytájáról: Alföld, Kisalföld, Alpokalja, Dunántúli-dombvidék, Dunántúli-középhegység, Északi-középhegység. Feleletválasztós kikérdező választható tájakkal és kérdésszámmal, valamint tájankénti összefoglaló rekordokkal és csúcsmagasságokkal. Témazáróra készüléshez, kvíz és tanulókártya jellegű.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: barátságos füzetlap egy ötödikesnek; IDEA: tanulókártya-pakli tájanként színezve
+   PICTURE: a kérdéskártya maga; COLOUR: zöldes papír + tájszínek; TYPE: Baloo 2 + Nunito; LAYOUT: egy oszlop, felül nézetváltó */
+:root{
+  --bg:#eef2e6; --card:#fbfcf7; --ink:#24301d; --muted:#5f6b55; --line:#d5dcc6;
+  --A:#b87a10; --A-soft:#f6e6c4; --K:#3f8a4a; --K-soft:#d7ecd6; --P:#2b7a8c; --P-soft:#d4ebf0;
+  --S:#b24a6c; --S-soft:#f5dbe4; --D:#7a5aa6; --D-soft:#e7def3; --E:#a8502c; --E-soft:#f5ddd2;
+  --G:#4f5d6b; --G-soft:#e1e6ea;
+  --good:#2f8a3e; --good-soft:#dcf0dc; --bad:#c2412d; --bad-soft:#f8dcd5;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171c14; --card:#20271c; --ink:#e8eedf; --muted:#a6b39a; --line:#36412f;
+  --A:#e5a840; --A-soft:#3b2f17; --K:#6cc07a; --K-soft:#1f3a23; --P:#5ec0d4; --P-soft:#173740;
+  --S:#ea8aa9; --S-soft:#43222e; --D:#b79ae0; --D-soft:#30264a; --E:#ec8a62; --E-soft:#43261b; --G:#a9b8c6; --G-soft:#29313a;
+  --good:#6cc07a; --good-soft:#1e3a22; --bad:#f07a63; --bad-soft:#44221b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171c14; --card:#20271c; --ink:#e8eedf; --muted:#a6b39a; --line:#36412f;
+  --A:#e5a840; --A-soft:#3b2f17; --K:#6cc07a; --K-soft:#1f3a23; --P:#5ec0d4; --P-soft:#173740;
+  --S:#ea8aa9; --S-soft:#43222e; --D:#b79ae0; --D-soft:#30264a; --E:#ec8a62; --E-soft:#43261b; --G:#a9b8c6; --G-soft:#29313a;
+  --good:#6cc07a; --good-soft:#1e3a22; --bad:#f07a63; --bad-soft:#44221b; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1.1;margin:0;text-wrap:balance}
+h2,h3{font-family:var(--display);text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.lbl{font-size:.8rem;font-weight:800;color:var(--muted);margin:0 0 6px}
+.A{--c:var(--A);--s:var(--A-soft)} .K{--c:var(--K);--s:var(--K-soft)} .P{--c:var(--P);--s:var(--P-soft)} .S{--c:var(--S);--s:var(--S-soft)}
+.D{--c:var(--D);--s:var(--D-soft)} .E{--c:var(--E);--s:var(--E-soft)} .G{--c:var(--G);--s:var(--G-soft)} .V{--c:var(--ink);--s:var(--line)}
+button{font-family:var(--body)}
+:focus-visible{outline:3px solid var(--P);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.views{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.views button{font:800 1rem var(--body);padding:11px 8px;border:none;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.tajak{display:flex;flex-wrap:wrap;gap:8px}
+.taj{font:700 .92rem var(--body);padding:8px 12px 8px 10px;border-radius:99px;border:2px solid var(--line);min-height:40px;
+  background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.taj::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--c);flex:none}
+.taj[aria-pressed="true"]{border-color:var(--c);background:var(--s)}
+.taj[aria-pressed="true"]::before{background:var(--c)}
+.taj.all::before{display:none}
+a.taj::before{background:var(--c)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:700 .92rem var(--body);padding:8px 16px;border:none;background:var(--card);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;min-height:40px}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.controls{display:flex;flex-direction:column;gap:12px}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Magyarország tájai</h1>
+    <p class="sub">A hat nagytáj a tankönyv és a füzet alapján. Gyakorolj kérdésekkel, vagy olvasd át az összefoglalót!</p>
+  </header>
+  <div class="views" role="group" aria-label="Nézet">
+    <button id="v-quiz" data-v="kikerdezes" aria-pressed="true">Kikérdezés</button>
+    <button id="v-sum" data-v="osszefoglalo" aria-pressed="false">Összefoglaló</button>
+  </div>
+
+  <section id="quiz" class="controls">
+    <div>
+      <p class="lbl">Miből kérdezzen?</p>
+      <div class="tajak" id="tajak"></div>
+    </div>
+    <div>
+      <p class="lbl">Kérdések száma</p>
+      <div class="seg" id="len">
+        <button id="n10" data-n="10" aria-pressed="false">10</button>
+        <button id="n20" data-n="20" aria-pressed="true">20</button>
+        <button id="n40" data-n="40" aria-pressed="false">40</button>
+        <button id="nall" data-n="0" aria-pressed="false">Mind</button>
+      </div>
+    </div>
+    <style>
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+    .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+    .chip{font-weight:800;font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--s);color:var(--c)}
+    .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+    .bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+    .q{font-weight:600;font-size:1.35rem;line-height:1.3;margin:0}
+    .opts{display:flex;flex-direction:column;gap:10px}
+    .opt{text-align:left;font:600 1rem var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+    .opt b{font-family:var(--display);color:var(--muted);min-width:1.2em}
+    .opt:hover:not(:disabled){border-color:var(--muted)}
+    .opt:disabled{cursor:default}
+    .opt.ok{background:var(--good-soft);border-color:var(--good)} .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+    .fb{border-radius:12px;padding:12px 14px;font-size:.95rem} .fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+    .fb strong{display:block;font-family:var(--display);font-size:1.05rem}
+    .btn{font:800 1rem var(--body);padding:12px 18px;border-radius:12px;border:none;background:var(--ink);color:var(--card);cursor:pointer;min-height:48px}
+    .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+    .big{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+    .per{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;font-size:.92rem}
+    .per li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+    .per .m{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+    .per .m i{display:block;height:100%;background:var(--c)}
+    .per .n{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+    .miss{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+    .miss li{border-left:4px solid var(--bad);padding:4px 0 4px 10px;font-size:.95rem}
+    .miss li span{display:block;color:var(--good);font-weight:700}
+    .empty{color:var(--muted);margin:0}
+    </style>
+    <main class="card" id="card" aria-live="polite"><p class="empty">Betöltés…</p></main>
+  </section>
+
+  <section id="sum" hidden>
+    <style>
+    #sum{display:flex;flex-direction:column;gap:16px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+    .panel h2{margin:0 0 10px;font-size:1.35rem;line-height:1.2}
+    .rec{width:100%;border-collapse:collapse;font-size:.95rem}
+    .rec td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+    .rec tr:first-child td{border-top:0}
+    .rec td:last-child{text-align:right;font-weight:800;color:var(--c);padding-left:12px;white-space:nowrap}
+    .peaks{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+    .peaks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.95rem}
+    .peaks .h{font-weight:800;font-variant-numeric:tabular-nums}
+    .peaks .m{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+    .peaks .m i{display:block;height:100%;background:var(--c);border-radius:99px}
+    .peaks small{color:var(--muted)}
+    .tcard{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+    .tcard h2{margin:0;font-size:1.5rem;line-height:1.15;color:var(--c)}
+    .tcard .lead{margin:0;font-weight:700}
+    .facts{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 14px;font-size:.95rem}
+    .facts dt{font-weight:800;color:var(--muted)}
+    .facts dd{margin:0}
+    .tcard .btn{align-self:flex-start;background:var(--c);color:var(--card)}
+    .note{font-size:.85rem;color:var(--muted);margin:0}
+    @media (max-width:520px){.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
+    </style>
+    <div class="tajak" id="jump" aria-label="Ugrás tájra"></div>
+    <div class="panel">
+      <h2>Rekordok</h2>
+      <table class="rec"><tbody id="rec"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Legmagasabb pontok</h2>
+      <ul class="peaks" id="peaks"></ul>
+    </div>
+    <div id="cards" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div class="panel G" id="t-G" style="border-top:8px solid var(--c)">
+      <h2 style="color:var(--c)">Térkép és távolság</h2>
+      <dl class="facts">
+        <dt>Nagytájak</dt><dd>Hazánk 6 nagytájra oszlik. A nagytáj neve és a térképen használt színe elárulja a jellemző domborzati formát.</dd>
+        <dt>Légvonal</dt><dd>A két pontot összekötő egyenes vonal hossza: a legrövidebb út. Papírcsíkkal vagy vonalzóval mérjük.</dd>
+        <dt>Tényleges távolság</dt><dd>A kanyargós, bejárható út hossza, ami általában több a légvonalnál. Fonallal mérjük a térképen, a valóságban gördülő távolságmérővel.</dd>
+        <dt>Vonalas mérték</dt><dd>A méretarány rajzos ábrázolása, vonalzóhoz hasonló beosztás a térkép szélén. A könyv példájában 0–50 km, egy beosztás 10 km.</dd>
+        <dt>Méretarány</dt><dd>1:500 („egy az ötszázhoz”): a térképen 1 cm a valóságban 500 cm, vagyis 5 m.</dd>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const T={A:"Alföld",K:"Kisalföld",P:"Alpokalja",S:"Dunántúli-dombvidék",D:"Dunántúli-középhegység",E:"Északi-középhegység",G:"Térkép, távolság",V:"Melyik táj?"};
+const TAJ=["A","K","P","S","D","E"];
+const ALL=[...TAJ,"G"];
+
+/* ---------- ÖSSZEFOGLALÓ ---------- */
+const SUM={
+A:{lead:"A legnagyobb területű és a sok napsütés miatt a legmelegebb éghajlatú nagytáj. Felszíne síkság.",f:[
+ ["Fekvés","A Sió csatornától az ország középső részén át a keleti országhatárig. Keleten és délen átnyúlik a szomszédos országokba."],
+ ["Felszín","Lapos, sík vidék. A folyók (Duna, Tisza) és a szél alakították; a szél a vizek hordalékát szállítja, így lettek a homokbuckák."],
+ ["Részei","A Duna és a Tisza 3 részre osztja: Mezőföld, Duna–Tisza köze, Tiszántúl."],
+ ["Éghajlat","Sok napsütés, száraz, meleg nyár: a legmelegebb és legszárazabb vidék."],
+ ["Régen és ma","Régen erdők és mocsarak borították. A földművelés miatt kiirtották az erdőket, szántóföldek lettek. A Tisza árvizei ellen folyószabályozás (egyenesebb, mélyebb medrek) és gátak."],
+ ["Vizek","Tisza-tó: hazánk legnagyobb mesterséges tava, az Alföld északi részén. Poroszlón a Tisza-tavi Ökocentrum. Nyaranta tiszavirágzás: a tiszavirág egy kérész nevű rovar, lárvái 3 évig fejlődnek, a kifejlett rovar csak pár óráig él."],
+ ["Városok","Székesfehérvár (Mezőföld; Országalma díszkút, egykor főváros és koronázóváros), Szeged (Duna–Tisza köze; Dóm 81 m-es tornyokkal, Szabadtéri Játékok), Debrecen (Tiszántúl; az ország 2. legforgalmasabb repülőtere, Virágkarnevál augusztus 20-án)."],
+ ["Nemzeti parkok","Hortobágyi, Kiskunsági, Körös–Maros, Duna–Dráva."],
+ ["Gazdaság (füzet)","Zöldség, gyümölcs → hűtőházak, konzervgyár. Gabona, kukorica → sertés (húsipar)."],
+ ["Művészet","Petőfi Sándor: Az Alföld. Csontváry Kosztka Tivadar: Vihar a Hortobágyon (Kilenclyukú híd)."]]},
+K:{lead:"Az Alföldhöz hasonló síkság hazánk északnyugati részén, de jóval kisebb. Hazánk legszelesebb tája.",f:[
+ ["Fekvés","Északnyugat (ÉNY). Túlnyúlik a határon: nagyobb része Szlovákiában, kisebb része Ausztriában van."],
+ ["Felszín","A Duna és mellékfolyói (Rába, Rábca, Marcal) kavicsot, homokot, iszapot terítettek szét: termékeny talajú síkság. Minden patak, folyó és csatorna a Dunába ömlik."],
+ ["Szigetköz","Magyarország legnagyobb szigete, a Duna hordalékából épült, a Nagy-Duna és a Mosoni-Duna között."],
+ ["Éghajlat","Hűvösebb, csapadékosabb → termékeny talaj."],
+ ["Fertő","A Kisalföld legnagyobb tava, Ausztriával közös. Sekély, nagy részét nád fedi: madárparadicsom (nagy kócsag, kanalasgém, nyári lúd, nádirigó, bölömbika, barna rétihéja). Körülötte kerékpárút; Fertődön az Esterházy-kastély."],
+ ["Városok","Győr (a folyók városa: itt találkozik a Mosoni-Duna, a Rába és a Rábca; gépipar), Mosonmagyaróvár (gyógyvizű termálfürdő, óvári vár), Komárom (Erzsébet híd a szlovákiai Komárnóval; régen egy város volt)."],
+ ["Nemzeti park","Fertő–Hanság Nemzeti Park (pl. békaliliom, boldogasszony papucsa; denevérek, vidrák, hódok)."],
+ ["Gazdaság (füzet)","Búza, cukorrépa, takarmánynövények (kukorica, lucerna) → szarvasmarha (hús- és tejüzem)."],
+ ["Régi mesterségek","Halászat és molnárság (vízimalom)."]]},
+P:{lead:"Hazánk nyugati szélén, dombságok és középhegységek alkotják. Az ország legcsapadékosabb területe.",f:[
+ ["Fekvés","Nyugat (NY). Az Alpok keleti nyúlványa: Magyarország, Ausztria és Szlovénia területén van. Innen a neve: az Alpok alja."],
+ ["Felszín","Völgyek, dombok, a határ felé hegyek. Az Alpokból érkező gyors folyású folyók alakították (a könyv szerint a Rába és mellékfolyói, a füzetben a Zala)."],
+ ["Hegységei","Soproni-hegység, Kőszegi-hegység."],
+ ["Legmagasabb pont","Írott-kő, 882 m (Kőszegi-hegység): a Dunántúl legmagasabb pontja, a tetején kilátó."],
+ ["Éghajlat","Hűvös, szeles, csapadékos. Kevesebb napsütés, mint a síkságon; nyáron elég eső, télen sok hó. A bő csapadék miatt erdők borítják."],
+ ["Vizek","Sok tiszta, bővizű patak. Hétvezér-forrás a Kőszegi-hegységben: hét kifolyója a honfoglaló hét vezér nevét viseli. Nagyobb állóvíz a lejtés miatt nincs."],
+ ["Városok","Sopron (Tűztorony), Kőszeg, Szombathely: a régi magyar városok hangulatát őrzik. Jelentős az idegenforgalom (tiszta levegő, gyógyfürdők)."],
+ ["Nemzeti park","Őrségi Nemzeti Park a Zala forrásvidékén és a Rába mentén: több mint ezer lepkefaj, szitakötők, vidrák, népi építészet (harangláb)."],
+ ["Gazdaság (füzet)","Dús legelők, takarmány → szarvasmarha → tej- és bőripar. Gazdag erdők → bútoripar."],
+ ["Az Alpok","Európa legmagasabb hegylánca. Legmagasabb csúcsa a Mont Blanc (4810 m, „fehér hegy”) Olaszország és Franciaország határán."]]},
+S:{lead:"Az ország délnyugati részén fekvő nagytáj, dombságok és középhegységek alkotják. Csapadékos időjárás jellemzi.",f:[
+ ["Fekvés","Délnyugat (DNY). A Balatontól a Dráva folyóig, de a Dráván túl, a határon túl is folytatódik. Keleten a Sió és a Duna mellékfolyói választják el az Alföldtől."],
+ ["Felszín","Patakok és folyók vájtak völgyeket a felszínbe, köztük dombok maradtak."],
+ ["Részei","Somogyi-dombság (Külső-Somogy és Belső-Somogy), Zalai-dombság, Tolnai-dombság, Baranyai-dombság. Délen a Mecsek és a Villányi-hegység."],
+ ["Legmagasabb pont","Zengő, 680 m (Mecsek)."],
+ ["Éghajlat","Az Alpok felől hűs, nedves levegő érkezik: egész évben sok csapadék, kevesebb napsütés. A Mecsek és a Villányi-hegység melegebb az átlagnál, ott virágoznak tavasszal először a mezei virágok."],
+ ["Élővilág","A magasabb részeken sok erdő: szarvasbogár, róka, őz, vaddisznó, erdei fülesbagoly."],
+ ["Balaton déli partja","Sekély vizű, gyorsan felmelegszik, fürdőzésre alkalmas. Központja Siófok."],
+ ["Városok","Pécs: a legnagyobb és legnépesebb város a Mecsek lábánál; közel 2000 éve lakott (római kor óta), itt alapították az ország első egyetemét, Zsolnay porcelán, Mecsek-kapu, tévétorony a Misina-tetőn. További városok: Kaposvár, Nagykanizsa."],
+ ["Nemzeti parkok","Kis-Balaton (a Balaton-felvidéki NP része; Kápolnapusztai Bivalyrezervátum). Duna–Dráva NP: vándormadarak pihenőhelye, Abaligeti-cseppkőbarlang denevérekkel."]]},
+D:{lead:"Magyarország egyetlen nagytája, amely teljes egészében hazánkban található. ÉK–DNY irányú középhegység.",f:[
+ ["Fekvés","A Dunától nyugatra, a Zala folyótól a Visegrádi-hegységig (Duna-kanyar) északkeleti irányban. 200 km hosszú, 30–40 km széles."],
+ ["Magasság","Középhegység: 500–1500 m."],
+ ["Felszín","Lapos hegyhátak, lankás hegyoldalak, széles völgyek, tágas medencék, legömbölyített csúcsok. A települések a tágas völgyekben épültek."],
+ ["Részei","Bakony, Vértes, Velencei-hegység, Dunazug-hegység (Gerecse, Pilis, Budai-hegység)."],
+ ["Legmagasabb pont","Pilis-tető, 756 m (Dunazug-hegység)."],
+ ["Éghajlat","Hűvösebb és csapadékosabb a környező tájaknál: nyár hűvös, tél hideg, a hó tartósan megmarad. A nyugati szelek párás levegője felemelkedik, lehűl, csapadék lesz. Felfelé csökken a hőmérséklet, nő a csapadék; erdők: tölgy, bükk, fenyő."],
+ ["Állóvizek","Balaton: Közép-Európa legnagyobb tava; az északi parton mélyebb, hűvösebb a víz, jó a vitorlázásra; központja Balatonfüred, nevezetes település Tihany. Velencei-tó: hazánk 3. legnagyobb természetes állóvize, sekély, gyorsan melegszik (Bence-hegyi kilátó). Hévízi-tó: Európa legnagyobb meleg vizű tava, 30–34 °C, mozgásszervi betegségekre; ritka növénye az indiai tündérrózsa."],
+ ["Városok","Veszprém (a királynék városa), Tatabánya (turulszobor), Esztergom (bazilika: az ország legnagyobb temploma). Erdeiben várak, pl. Tata, vár az Öreg-tó partján. Pákozdon a 13 m-es Miskahuszár szobor."],
+ ["Nemzeti parkok","Balaton-felvidéki NP (Hegyestű, szentbékkállai kőtenger, Tapolcai-tavasbarlang, a sosem befagyó Malom-tó). Duna–Ipoly NP (pákozdi ingókövek, Vértesszőlősi Őstelep)."]]},
+E:{lead:"A Kárpátok vonulatának része az ország északi részén. Hazánk legmagasabb és leghűvösebb nagytája.",f:[
+ ["Fekvés","Észak. A Dunántúli-középhegységtől a Bodrog folyóig; az északi határon túl Szlovákiában folytatódik. Az Alfölddel a hegyekből lefolyó vizek hordalékából képződött dombos táj köti össze."],
+ ["Hegységei","Visegrádi-hegység, Börzsöny, Cserhát, Mátra, Bükk, Zempléni-hegység (nyugatról keletre). A Visegrádi-hegység a Dunántúlon van, mégis ide tartozik a kőzetei miatt: régen a Börzsönnyel egy volt, a Duna vágta ketté."],
+ ["Legmagasabb pont","Kékes, 1014 m (Mátra): hazánk legmagasabb pontja, Kékestetőn TV-torony-kilátó. Istállós-kő 958 m (Bükk)."],
+ ["Felszín","Széles völgyek, tágas medencék, legömbölyített csúcsok. A Bükk tetején fennsík, az „Óriások asztala” (fennsík: 200 m-nél magasabban fekvő síkság)."],
+ ["Éghajlat","A leghűvösebb terület: kevesebb napsütés, sok csapadék, vastag hótakaró → téli sportok. Összefüggő, nagy erdők (tölgy, bükk, fenyő)."],
+ ["Folyói","Sajó, Hernád, Bodrog, Zagyva."],
+ ["Városok","Miskolc (a legnagyobb, a Bükk keleti lábánál; Miskolctapolca barlangfürdő, diósgyőri vár, Lillafüred), Eger (egri vár: 1552, Dobó István visszaverte a törököt). Eger és Tokaj híres bortermelő vidékek központjai. Hollókő (Nógrád): palóc szokások, népviselet, múzeumok. Sárospatak, és sok vár, várrom."],
+ ["Nemzeti parkok","Aggteleki NP (Baradla-barlang cseppkövekkel), Bükki NP (Anna-barlang Lillafüreden, Szent István-barlang, Fátyol-vízesés a szilvásváradi Szalajka-völgyben), Duna–Ipoly NP."],
+ ["Gazdaság (füzet)","Erdőgazdálkodás, a hegyek déli lejtőin szőlőtermesztés."]]}
+};
+const REC=[
+ ["Legnagyobb területű","A"],["Legmelegebb, legszárazabb","A"],["Legcsapadékosabb","P"],["Leghűvösebb","E"],["Legszelesebb","K"],
+ ["Legmagasabb hegyek (Kékes)","E"],["Egyetlen, ami teljesen hazánkban van","D"],["Legnagyobb sziget (Szigetköz)","K"],
+ ["Legnagyobb mesterséges tó (Tisza-tó)","A"],["Közép-Európa legnagyobb tava (Balaton)","D"],["Európa legnagyobb meleg vizű tava (Hévízi-tó)","D"],["Dunántúl legmagasabb pontja (Írott-kő)","P"]];
+const PEAKS=[["Kékes","Mátra",1014,"E"],["Istállós-kő","Bükk",958,"E"],["Írott-kő","Kőszegi-hegység",882,"P"],["Pilis-tető","Dunazug-hegység",756,"D"],["Zengő","Mecsek",680,"S"]];
+
+/* ---------- KÉRDÉSEK (o[0] a helyes) ---------- */
+const Q=[
+/* ALFÖLD */
+ {t:"A",q:"Melyik hazánk legnagyobb területű nagytája?",o:["Alföld","Kisalföld","Dunántúli-dombvidék","Északi-középhegység"],e:"Az Alföld a legnagyobb területű nagytáj."},
+ {t:"A",q:"Miért az Alföld a legmelegebb éghajlatú nagytáj?",o:["A sok napsütés miatt","Mert magasan fekszik","A tenger közelsége miatt","A sok csapadék miatt"],e:"A sok napsütés miatt a legmelegebb éghajlatú."},
+ {t:"A",q:"Mik alakították az Alföld felszínét lapos, sík vidékké?",o:["A folyók és a szél","A vulkánok","A tenger hullámai","Az Alpokból érkező gleccserek"],e:"A folyók és a szél alakították."},
+ {t:"A",q:"Mettől meddig húzódik az Alföld?",o:["A Sió csatornától a keleti országhatárig","A Balatontól a Dráváig","A Zalától a Visegrádi-hegységig","A Dunántúli-középhegységtől a Bodrogig"],e:"A Sió csatornától az ország középső részén át a keleti országhatárig."},
+ {t:"A",q:"Merre nyúlik át az Alföld a szomszédos országokba?",o:["Keleten és délen","Csak nyugaton","Északon","Sehol, teljesen hazánkban van"],e:"Keleten és délen továbbnyúlik a szomszédos országok területére."},
+ {t:"A",q:"Mit szállít a szél az Alföldön?",o:["A vizek hordalékát","Sziklákat a hegyekből","Tengeri sót","Vulkáni hamut"],e:"A szél a vizek hordalékát szállítja, így lettek a homokbuckák."},
+ {t:"A",q:"Mik keletkeztek a szél munkája nyomán az Alföldön?",o:["Homokbuckák","Barlangok","Szigetek","Kráterek"],e:"Homokbuckák."},
+ {t:"A",q:"Milyen volt régen az Alföld?",o:["Erdők és mocsarak borították","Kopár sivatag volt","Magas hegyek borították","Tenger borította"],e:"Erdőségekkel, süppedős talajú mocsarakkal szabdalt vidék volt."},
+ {t:"A",q:"Miért irtották ki az Alföld erdőit?",o:["Szántóföldeket alakítottak ki a földművelés miatt","Hogy városokat építsenek","Mert kiszáradtak","Hogy gátakat építsenek belőlük"],e:"A földművelés elterjedésével szántóföldeket alakítottak ki a helyükön."},
+ {t:"A",q:"Mi volt gyakori a Tisza és mellékfolyói mentén?",o:["Az árvíz","Az aszály","A földrengés","A homokvihar"],e:"A sok csapadék miatt megáradtak a folyók: gyakori volt az árvíz."},
+ {t:"A",q:"Hogyan védték meg a termőterületeket az árvíztől?",o:["Folyószabályozással és gátakkal","Erdőtelepítéssel","Tavak feltöltésével","Csatornák betemetésével"],e:"Egyenesebb, mélyebb medreket ástak, és magas gátakat építettek."},
+ {t:"A",q:"Mit csináltak a folyószabályozáskor?",o:["Új, egyenesebb és mélyebb medreket ástak","Kanyargósabbá tették a folyót","Elzárták a folyót","Kiszárították a folyót"],e:"Új, egyenesebb és mélyebb folyómedreket ástak, ezekbe terelték a vizet."},
+ {t:"A",q:"Hány részre osztja a Duna és a Tisza az Alföldet?",o:["3","2","4","5"],e:"Mezőföld, Duna–Tisza köze, Tiszántúl."},
+ {t:"A",q:"Melyik NEM az Alföld része?",o:["Szigetköz","Mezőföld","Duna–Tisza köze","Tiszántúl"],e:"A Szigetköz a Kisalföldön van."},
+ {t:"A",q:"Melyik rész fekszik a Duna és a Tisza között?",o:["Duna–Tisza köze","Mezőföld","Tiszántúl","Külső-Somogy"],e:"Duna–Tisza köze."},
+ {t:"A",q:"Melyik rész fekszik a Tiszától keletre?",o:["Tiszántúl","Mezőföld","Duna–Tisza köze","Kisalföld"],e:"Tiszántúl."},
+ {t:"A",q:"Melyik rész fekszik a Dunától nyugatra?",o:["Mezőföld","Tiszántúl","Duna–Tisza köze","Szigetköz"],e:"Mezőföld."},
+ {t:"A",q:"Melyik a Mezőföld legnépesebb városa?",o:["Székesfehérvár","Debrecen","Szeged","Győr"],e:"Székesfehérvár."},
+ {t:"A",q:"Mi található Székesfehérvár főterén?",o:["Az Országalma díszkút","A Tűztorony","A Zsolnay-kút","A turulszobor"],e:"A Városház tér közepén az Országalma díszkút."},
+ {t:"A",q:"Mire emlékeztet az Országalma Székesfehérváron?",o:["A város egykor főváros és koronázóváros volt","Itt volt az első egyetem","Itt verték vissza a törököt","Itt van a legnagyobb templom"],e:"A város egykor Magyarország fővárosa, egyben koronázóváros volt."},
+ {t:"A",q:"Melyik a Duna–Tisza köze híres városa?",o:["Szeged","Debrecen","Komárom","Székesfehérvár"],e:"Szeged."},
+ {t:"A",q:"Mi látható Szegeden?",o:["A Dóm (Magyarok Nagyasszonya-székesegyház)","Az Esterházy-kastély","Az egri vár","Az esztergomi bazilika"],e:"A szegedi Dóm, tornyai 81 méter magasak."},
+ {t:"A",q:"Milyen magasak a szegedi Dóm tornyai?",o:["81 m","13 m","756 m","270 m"],e:"81 méteresek."},
+ {t:"A",q:"Milyen nyári fesztivált tartanak a szegedi Dóm téren?",o:["Szegedi Szabadtéri Játékok","Virágkarnevál","Szüreti fesztivál","Halászléfőző verseny"],e:"A Szegedi Szabadtéri Játékokat."},
+ {t:"A",q:"Melyik a Tiszántúl központi városa?",o:["Debrecen","Szeged","Mosonmagyaróvár","Székesfehérvár"],e:"Debrecen."},
+ {t:"A",q:"Mi igaz Debrecen repülőterére?",o:["Az ország 2. legforgalmasabb légikikötője","Az ország legnagyobb repülőtere","Csak katonai repülőtér","Nincs repülőtere"],e:"Nemzetközi repülőtere az ország második legforgalmasabb légikikötője."},
+ {t:"A",q:"Mikor tartják a Debreceni Virágkarnevált?",o:["Augusztus 20-án","Március 15-én","Október 23-án","Karácsonykor"],e:"Augusztus 20-i nemzeti ünnepünkön."},
+ {t:"A",q:"Mi a Tisza-tó?",o:["Hazánk legnagyobb mesterséges tava","Hazánk legnagyobb természetes tava","Európa legnagyobb meleg vizű tava","Egy holtág"],e:"Magyarország legnagyobb mesterséges tava, az ember hozta létre."},
+ {t:"A",q:"Az Alföld melyik részén van a Tisza-tó?",o:["Az északi részén","A déli részén","A nyugati részén","A Mezőföldön"],e:"Az Alföld északi részén."},
+ {t:"A",q:"Hol épült a Tisza-tavi Ökocentrum?",o:["Poroszlón","Szegeden","Debrecenben","Siófokon"],e:"Poroszlón."},
+ {t:"A",q:"Melyik NEM az Alföld nemzeti parkja?",o:["Őrségi Nemzeti Park","Hortobágyi Nemzeti Park","Kiskunsági Nemzeti Park","Körös–Maros Nemzeti Park"],e:"Az Alföld NP-jai: Duna–Dráva, Körös–Maros, Kiskunsági, Hortobágyi. Az Őrségi az Alpokalján van."},
+ {t:"A",q:"Hány nemzeti park mutatja be a könyv szerint az Alföldet?",o:["4","1","2","6"],e:"Duna–Dráva, Körös–Maros, Kiskunsági és Hortobágyi."},
+ {t:"A",q:"Mi a tiszavirág valójában?",o:["Egy kérész nevű rovar","Egy vízinövény","Egy halfaj","Egy madár"],e:"A neve ellenére nem növény, hanem egy kérész nevű rovarfaj."},
+ {t:"A",q:"Mennyi ideig fejlődnek a tiszavirág lárvái a meder fenekén?",o:["3 évig","3 napig","3 hétig","30 évig"],e:"Három éven át."},
+ {t:"A",q:"Meddig él a kifejlett tiszavirág?",o:["Pár óráig","Pár hétig","Egy évig","Három évig"],e:"A kifejlett rovarok élete pár óra csak."},
+ {t:"A",q:"Ki írta „Az Alföld” című verset?",o:["Petőfi Sándor","Benedek Elek","Szepesi Attila","Arany János"],e:"Petőfi Sándor, aki büszkén vallotta, hogy a vidék szülötte."},
+ {t:"A",q:"Ki festette a „Vihar a Hortobágyon” című képet?",o:["Csontváry Kosztka Tivadar","Petőfi Sándor","Munkácsy Mihály","Zsolnay Vilmos"],e:"Csontváry Kosztka Tivadar (1903), a Kilenclyukú hidat is megörökítette."},
+ {t:"A",q:"Milyen az Alföld nyara?",o:["Száraz, meleg, sok napsütéssel","Hűvös, csapadékos","Hideg, havas","Szeles, ködös"],e:"Száraz, meleg nyár: legmelegebb és legszárazabb vidék."},
+ {t:"A",q:"Mi kapcsolódik az Alföldön a zöldséghez, gyümölcshöz (füzet)?",o:["Hűtőházak, konzervgyár","Gépipar","Tejüzem","Bútoripar"],e:"Hűtőházak, konzervgyár."},
+ {t:"A",q:"Mire használják az Alföldön a kukoricát (füzet)?",o:["Sertéstartásra (húsipar)","Szarvasmarha-tartásra","Cukorgyártásra","Papírgyártásra"],e:"Kukorica → sertés → húsipar."},
+/* KISALFÖLD */
+ {t:"K",q:"Hazánk melyik részén van a Kisalföld?",o:["Északnyugati (ÉNY)","Délkeleti (DK)","Északkeleti (ÉK)","Délnyugati (DNY)"],e:"Északnyugaton."},
+ {t:"K",q:"Melyik nagytájhoz hasonlít a Kisalföld felszíne?",o:["Az Alföldhöz","Az Északi-középhegységhez","Az Alpokaljához","A Dunántúli-középhegységhez"],e:"Az Alföld felszínéhez hasonló síkság, csak jóval kisebb."},
+ {t:"K",q:"Melyik hazánk legszelesebb tája a könyv szerint?",o:["Kisalföld","Alföld","Dunántúli-dombvidék","Északi-középhegység"],e:"A Kisalföld hazánk legszelesebb tája."},
+ {t:"K",q:"Hol folytatódik a Kisalföld a határon túl?",o:["Nagyobb része Szlovákiában, kisebb része Ausztriában","Romániában","Horvátországban","Szlovéniában"],e:"Nagyobb része Szlovákiában, kisebb része Ausztriában van."},
+ {t:"K",q:"Mi alakította a Kisalföld felszínét?",o:["A Duna és mellékfolyói","A Tisza és a szél","Vulkánok","A Balaton"],e:"A Duna és mellékfolyói (Rábca, Rába, Marcal) hordalékukkal töltötték fel."},
+ {t:"K",q:"Mit terítettek el a folyók a Kisalföldön?",o:["Kavicsot, homokot, iszapot","Vulkáni hamut","Jeget és havat","Mészkövet"],e:"Kavicsot, homokot, iszapot: így lett termékeny talajú síkság."},
+ {t:"K",q:"Melyik NEM a Duna kisalföldi mellékfolyója?",o:["Tisza","Rába","Rábca","Marcal"],e:"Rába, Rábca, Marcal."},
+ {t:"K",q:"Hová ömlik a Kisalföld sok patakja, folyója és csatornája?",o:["A Dunába","A Tiszába","A Balatonba","A Fertőbe"],e:"Mind a Dunába ömlik."},
+ {t:"K",q:"Mi Magyarország legnagyobb szigete?",o:["Szigetköz","Csepel-sziget","Margitsziget","Tihanyi-félsziget"],e:"A Szigetköz."},
+ {t:"K",q:"Melyik két Duna-ág fogja közre a Szigetközt?",o:["Nagy-Duna és Mosoni-Duna","Nagy-Duna és Ráckevei-Duna","Rába és Rábca","Mosoni-Duna és Marcal"],e:"A Nagy-Duna és a Mosoni-Duna."},
+ {t:"K",q:"Miből épült a Szigetköz?",o:["A Duna hordalékából","Vulkáni kőzetből","Homokbuckákból","Mészkőből"],e:"A vizek építő munkájának bizonyítéka: a Duna hordalékából."},
+ {t:"K",q:"Melyik NEM a Kisalföld jelentős városa?",o:["Debrecen","Győr","Mosonmagyaróvár","Komárom"],e:"Győr, Mosonmagyaróvár, Komárom."},
+ {t:"K",q:"Miért nevezik Győrt a folyók városának?",o:["Itt találkozik a Mosoni-Duna, a Rába és a Rábca","Itt ered a Duna","Mert a Tisza partján van","Mert itt van a legtöbb híd"],e:"Itt találkozik a Mosoni-Duna, a Rába és a Rábca."},
+ {t:"K",q:"Miért keresik fel sokan Mosonmagyaróvárt?",o:["Gyógyhatású termálfürdője miatt","A Dóm miatt","A bivalyrezervátum miatt","A Tűztorony miatt"],e:"A gyógyhatású vizéről híres termálfürdő miatt."},
+ {t:"K",q:"Melyik szlovákiai településsel köti össze híd Komáromot?",o:["Komárno","Pozsony","Kassa","Párkány"],e:"Komárno (szlovákul), régen egy város voltak."},
+ {t:"K",q:"Mi a Kisalföld legnagyobb tava?",o:["Fertő","Balaton","Velencei-tó","Tisza-tó"],e:"A Fertő."},
+ {t:"K",q:"Melyik szomszédos országgal közös tavunk a Fertő?",o:["Ausztria","Szlovákia","Szlovénia","Horvátország"],e:"Ausztriával."},
+ {t:"K",q:"Milyen a Fertő?",o:["Sekély, nagy részét nád fedi","Nagyon mély, hideg vizű","Meleg vizű gyógytó","Mesterséges víztározó"],e:"Vize sekély, területének nagy részét nád fedi."},
+ {t:"K",q:"Melyik madár fészkel a Fertő nádasában?",o:["Bölömbika","Pingvin","Flamingó","Strucc"],e:"Pl. nagy kócsag, kanalasgém, nyári lúd, nádirigó, bölömbika, barna rétihéja."},
+ {t:"K",q:"Minek a paradicsoma a Fertő?",o:["A vízimadaraknak","A síelőknek","A barlangászoknak","A szőlősgazdáknak"],e:"Igazi madárparadicsom."},
+ {t:"K",q:"Melyik nemzeti park védi a Fertő környékét?",o:["Fertő–Hanság Nemzeti Park","Őrségi Nemzeti Park","Duna–Ipoly Nemzeti Park","Kiskunsági Nemzeti Park"],e:"A Fertő–Hanság Nemzeti Park."},
+ {t:"K",q:"Melyik város fő nevezetessége az Esterházy-kastély?",o:["Fertőd","Győr","Sopron","Tata"],e:"Fertőd, a Fertő körüli kerékpárút egyik állomása."},
+ {t:"K",q:"Milyen régi mesterségeket biztosítottak a Kisalföld folyói?",o:["Halászat és molnárság (vízimalom)","Bányászat és kohászat","Üveggyártás","Szőlőtermesztés"],e:"A halászok és a vízimalmok molnárai."},
+ {t:"K",q:"Mi a következménye a hűvösebb, csapadékosabb időjárásnak (füzet)?",o:["Termékeny talaj","Homokbuckák","Sivatag","Szőlő a déli lejtőkön"],e:"Termékeny talaj."},
+ {t:"K",q:"Melyek a Kisalföld terményei (füzet)?",o:["Búza, cukorrépa, kukorica, lucerna","Zöldség, gyümölcs","Szőlő, dinnye, paprika","Rizs, gyapot, tea"],e:"Búza, cukorrépa, takarmánynövények (kukorica, lucerna)."},
+ {t:"K",q:"Milyen állatot tartanak a takarmányra építve a Kisalföldön (füzet)?",o:["Szarvasmarhát","Sertést","Juhot","Baromfit"],e:"Szarvasmarha → hús- és tejüzem."},
+ {t:"K",q:"Melyik ipar jelentős Győrben?",o:["Gépipar","Bútoripar","Bányászat","Konzervipar"],e:"A gépipar."},
+/* ALPOKALJA */
+ {t:"P",q:"Hol helyezkedik el az Alpokalja?",o:["Az ország nyugati szélén","Az ország keleti szélén","Az ország északi részén","Az ország közepén"],e:"Az ország nyugati szélén."},
+ {t:"P",q:"Miért Alpokalja a táj neve?",o:["Mert az Alpok keleti nyúlványa, az Alpok aljában","Mert alacsonyan fekszik","Mert alföld","Mert a Kárpátok része"],e:"Az Alpok keleti nyúlványa."},
+ {t:"P",q:"Melyik három ország területén van az Alpokalja?",o:["Magyarország, Ausztria, Szlovénia","Magyarország, Szlovákia, Ausztria","Magyarország, Horvátország, Szerbia","Magyarország, Románia, Ukrajna"],e:"Magyarország, Ausztria és Szlovénia."},
+ {t:"P",q:"Mi az Alpok?",o:["Európa legmagasabb hegylánca","Egy magyar középhegység","Egy dombvidék","A Kárpátok része"],e:"Európa legmagasabb hegyláncának keleti nyúlványa az Alpokalja."},
+ {t:"P",q:"Mi az Alpok legmagasabb csúcsa?",o:["Mont Blanc","Kékes","Írott-kő","Zengő"],e:"A Mont Blanc, 4810 m."},
+ {t:"P",q:"Milyen magas a Mont Blanc?",o:["4810 m","1014 m","882 m","2810 m"],e:"4810 méter."},
+ {t:"P",q:"Mit jelent a Mont Blanc név magyarul?",o:["Fehér hegy","Kék hegy","Magas hegy","Hideg hegy"],e:"Fehér hegy, a hó miatt."},
+ {t:"P",q:"Melyik tájra igaz: hazánk legcsapadékosabb nagytája?",o:["Alpokalja","Alföld","Kisalföld","Dunántúli-dombvidék"],e:"Az Alpokalja."},
+ {t:"P",q:"Melyek az Alpokalja hegységei?",o:["Soproni-hegység és Kőszegi-hegység","Bakony és Vértes","Mátra és Bükk","Mecsek és Villányi-hegység"],e:"Soproni-hegység, Kőszegi-hegység."},
+ {t:"P",q:"Mik alakították az Alpokalja dombságait és hegységeit?",o:["Az Alpokból érkező gyors folyású folyók","A szél","A Tisza","A Balaton hullámai"],e:"Az Alpokból érkező gyors folyású folyók."},
+ {t:"P",q:"A könyv szerint melyik folyó és mellékfolyói alakították az Alpokalját?",o:["Rába","Tisza","Sajó","Hernád"],e:"A Rába és mellékfolyói (a füzet a Zalát említi)."},
+ {t:"P",q:"Mi az Alpokalja legmagasabb pontja?",o:["Írott-kő","Kékes","Pilis-tető","Zengő"],e:"Az Írott-kő."},
+ {t:"P",q:"Milyen magas az Írott-kő?",o:["882 m","756 m","1014 m","680 m"],e:"882 m."},
+ {t:"P",q:"Melyik hegységben van az Írott-kő?",o:["Kőszegi-hegység","Soproni-hegység","Bakony","Mecsek"],e:"A Kőszegi-hegységben."},
+ {t:"P",q:"Minek a legmagasabb pontja még az Írott-kő?",o:["A Dunántúlnak","Az egész országnak","Európának","Az Alföldnek"],e:"A Dunántúl legmagasabb pontja."},
+ {t:"P",q:"Mi épült az Írott-kő tetejére?",o:["Kilátó","Templom","Vár","Tévétorony"],e:"Kilátó, gyönyörű kilátással."},
+ {t:"P",q:"Milyen az Alpokalja időjárása?",o:["Hűvös, szeles, csapadékos","Meleg, száraz, napos","Forró, szélcsendes","Száraz, hideg"],e:"Hűvös, szeles, csapadékos."},
+ {t:"P",q:"Mi borítja az Alpokalját a bő csapadék miatt?",o:["Erdők","Homokbuckák","Szántóföldek","Mocsarak"],e:"Erdők."},
+ {t:"P",q:"Hogyan hull a csapadék az Alpokalján?",o:["Nyáron elég eső, télen sok hó","Egész évben alig esik","Csak ősszel esik","Nyáron sok hó"],e:"Nyáron elegendő eső, télen sok hó hull."},
+ {t:"P",q:"Hol van a Hétvezér-forrás?",o:["A Kőszegi-hegységben","A Mecsekben","A Bükkben","A Bakonyban"],e:"A Kőszegi-hegységben."},
+ {t:"P",q:"Kiknek a nevét viseli a Hétvezér-forrás hét kifolyója?",o:["A honfoglaló hét vezérnek","A hét napjainak","Hét királynak","Hét szentnek"],e:"Álmos, Előd, Ond, Kond, Tas, Huba, Töhötöm."},
+ {t:"P",q:"Mi a Hétvezér-forrás legendája?",o:["Aki mind a hét forrásból iszik, teljesül egy kívánsága","Aki iszik belőle, sosem lesz beteg","Aki belelép, szerencsét hoz","Éjjel megszólal"],e:"Teljesül egy kívánsága annak, aki mind a hét forrás vizéből iszik."},
+ {t:"P",q:"Miért nincs nagyobb állóvíz az Alpokalján?",o:["A lejtési viszonyok miatt","Mert túl meleg van","Mert nincs csapadék","Mert mind lecsapolták"],e:"A lejtés miatt a víz gyorsan lefolyik."},
+ {t:"P",q:"Melyik NEM az Alpokalja jelentős városa?",o:["Veszprém","Sopron","Kőszeg","Szombathely"],e:"Sopron, Kőszeg, Szombathely."},
+ {t:"P",q:"Melyik soproni nevezetesség?",o:["Tűztorony","Országalma","Zsolnay-kút","Turulszobor"],e:"A soproni Tűztorony."},
+ {t:"P",q:"Miért jelentős az idegenforgalom az Alpokalján?",o:["Tiszta levegő, szép táj, gyógyfürdők","Tengerpart","Nagy tavak","Sivatagi túrák"],e:"A tiszta levegő és a táj szépsége vonzza a pihenni vágyókat."},
+ {t:"P",q:"Melyik nemzeti park van az Alpokalján?",o:["Őrségi Nemzeti Park","Bükki Nemzeti Park","Aggteleki Nemzeti Park","Fertő–Hanság Nemzeti Park"],e:"Az Őrségi Nemzeti Park."},
+ {t:"P",q:"Hány lepkefaj él az Őrségi Nemzeti Parkban?",o:["Több mint ezer","Körülbelül tíz","Ötven","Egy sem"],e:"Több mint ezer lepkefaj."},
+ {t:"P",q:"Mit őriz még az Őrség az élővilágon kívül?",o:["A népi építészet jellegzetességeit","Római romokat","Török dzsámikat","Bányákat"],e:"A népi építészetet, pl. harangláb."},
+ {t:"P",q:"Mire épül az Alpokalján a bútoripar (füzet)?",o:["A gazdag erdőkre","A legelőkre","A szőlőre","A kukoricára"],e:"Gazdag erdők → bútoripar."},
+ {t:"P",q:"Milyen ipar kapcsolódik az Alpokalján a szarvasmarhához (füzet)?",o:["Tej- és bőripar","Konzervipar","Gépipar","Cukoripar"],e:"Tej- és bőripar."},
+/* DUNÁNTÚLI-DOMBVIDÉK */
+ {t:"S",q:"Hol fekszik a Dunántúli-dombvidék?",o:["Az ország délnyugati részén","Az ország északkeleti részén","Az ország északi részén","A Duna és a Tisza között"],e:"Délnyugaton."},
+ {t:"S",q:"Mettől meddig terjed a Dunántúli-dombvidék?",o:["A Balatontól a Dráva folyóig","A Zalától a Visegrádi-hegységig","A Siótól a keleti határig","A Dunántúli-középhegységtől a Bodrogig"],e:"A Balatontól a Dráváig, de a határon túl is folytatódik."},
+ {t:"S",q:"Mi választja el keleten a Dunántúli-dombvidéket az Alföldtől?",o:["A Sió és a Duna mellékfolyói","A Tisza","A Balaton","A Mecsek"],e:"A Sió és a Duna mellékfolyói."},
+ {t:"S",q:"Mi alakította a Dunántúli-dombvidék felszínét?",o:["Patakok és folyók","A szél","Vulkánok","Gleccserek"],e:"Patakok és folyók vájtak völgyeket, köztük dombok maradtak."},
+ {t:"S",q:"Melyik NEM a Dunántúli-dombvidék része?",o:["Bakony","Zalai-dombság","Tolnai-dombság","Baranyai-dombság"],e:"A Bakony a Dunántúli-középhegység része."},
+ {t:"S",q:"Melyik két részből áll a Somogyi-dombság?",o:["Külső-Somogy és Belső-Somogy","Felső- és Alsó-Somogy","Kis- és Nagy-Somogy","Észak- és Dél-Somogy"],e:"Külső-Somogy és Belső-Somogy."},
+ {t:"S",q:"Melyik két hegység emelkedik a dombvidéktől délre?",o:["Mecsek és Villányi-hegység","Mátra és Bükk","Bakony és Vértes","Soproni- és Kőszegi-hegység"],e:"A Mecsek és a Villányi-hegység."},
+ {t:"S",q:"Mi a Dunántúli-dombvidék legmagasabb pontja?",o:["Zengő","Kékes","Írott-kő","Pilis-tető"],e:"A Zengő a Mecsekben."},
+ {t:"S",q:"Milyen magas a Zengő a könyv szerint?",o:["680 m","756 m","882 m","1014 m"],e:"680 m."},
+ {t:"S",q:"Melyik hegységben van a Zengő?",o:["Mecsek","Villányi-hegység","Bakony","Bükk"],e:"A Mecsekben."},
+ {t:"S",q:"Honnan érkezik a hűs, nedves levegő a Dunántúli-dombvidékre?",o:["Az Alpok felől","A Kárpátok felől","Az Alföld felől","A tenger felől délről"],e:"Az Alpok felől."},
+ {t:"S",q:"Milyen a Dunántúli-dombvidék időjárása?",o:["Sok csapadék, kevesebb napsütés","Száraz és napos","Forró, száraz nyár","Nagyon kevés csapadék"],e:"Egész évben sok a csapadék, kevesebb a napsütés."},
+ {t:"S",q:"Mi különleges a Mecsek és a Villányi-hegység éghajlatában?",o:["Melegebb az országos átlagnál","Itt a leghidegebb","Itt esik a legtöbb hó","Itt fúj a legerősebb szél"],e:"Melegebb az átlagnál, tavasszal itt virágoznak először a mezei virágok."},
+ {t:"S",q:"Melyik erdei állat szerepel a könyv dombvidéki képein?",o:["Szarvasbogár","Medve","Farkas","Mufloncsorda"],e:"Szarvasbogár, róka, őz, vaddisznó, erdei fülesbagoly."},
+ {t:"S",q:"Melyik a Dunántúli-dombvidék legnagyobb és legnépesebb városa?",o:["Pécs","Kaposvár","Nagykanizsa","Siófok"],e:"Pécs, a Mecsek lábánál."},
+ {t:"S",q:"Mióta lakott település Pécs?",o:["A római kor óta, közel 2000 éve","A honfoglalás óta","A török kor óta","100 éve"],e:"A római kor óta, közel 2000 éve."},
+ {t:"S",q:"Mit alapítottak Pécsett több száz éve?",o:["Az ország első egyetemét","Az első vasutat","Az első színházat","Az első bankot"],e:"Magyarország első egyetemét."},
+ {t:"S",q:"Melyik világhírű porcelán készül Pécsett?",o:["Zsolnay","Herendi","Hollóházi","Alföldi"],e:"A Zsolnay porcelán."},
+ {t:"S",q:"Mi a Mecsek jelképes bejárata Pécs határán?",o:["Mecsek-kapu","Hétvezér-forrás","Tűztorony","Óriások asztala"],e:"A kis várhoz hasonló Mecsek-kapu."},
+ {t:"S",q:"Hol áll a pécsi tévétorony?",o:["A Misina-tetőn","A Kékesen","A Zengőn","A Pilis-tetőn"],e:"A Misina-tetőn."},
+ {t:"S",q:"Miért „turbános” a templom Szepesi Attila Pécsről szóló versében?",o:["Mert török dzsámiból lett templom kupolája van","Mert sapkát tettek rá","Mert kicsi","Mert piros a teteje"],e:"„Muzsikás Pécs török város” – a templom a török kori dzsámi."},
+ {t:"S",q:"Milyen a Balaton déli partja?",o:["Sekély, gyorsan felmelegszik","Mély és hideg","Sziklás, meredek","Nádas, fürdésre alkalmatlan"],e:"Sekély, gyorsan felmelegszik, fürdőzésre alkalmas."},
+ {t:"S",q:"Mi a Balaton déli partjának központja?",o:["Siófok","Balatonfüred","Tihany","Keszthely"],e:"Siófok."},
+ {t:"S",q:"Melyik nemzeti parkhoz tartozik a Kis-Balaton?",o:["Balaton-felvidéki Nemzeti Park","Duna–Dráva Nemzeti Park","Őrségi Nemzeti Park","Fertő–Hanság Nemzeti Park"],e:"A Balaton-felvidéki Nemzeti Parkhoz."},
+ {t:"S",q:"Mi a Kis-Balaton érdekes látnivalója?",o:["Kápolnapusztai Bivalyrezervátum","Tisza-tavi Ökocentrum","Esterházy-kastély","Baradla-barlang"],e:"A Kápolnapusztai Bivalyrezervátum."},
+ {t:"S",q:"Melyik barlang van a Duna–Dráva Nemzeti Park dombvidéki részén?",o:["Abaligeti-cseppkőbarlang","Baradla-barlang","Anna-barlang","Tapolcai-tavasbarlang"],e:"Az Abaligeti-cseppkőbarlang, ahol a denevérek életét is megismerhetjük."},
+ {t:"S",q:"Kiknek kedvelt pihenőhelye a Duna–Dráva Nemzeti Park vidéke?",o:["A vándormadaraknak","A bivalyoknak","A medvéknek","A pingvineknek"],e:"A vándormadaraknak."},
+ {t:"S",q:"Melyik város van a Dunántúli-dombvidéken?",o:["Kaposvár","Veszprém","Eger","Szombathely"],e:"Pl. Pécs, Kaposvár, Nagykanizsa."},
+/* DUNÁNTÚLI-KÖZÉPHEGYSÉG */
+ {t:"D",q:"Mi igaz a Dunántúli-középhegységre?",o:["Az egyetlen nagytáj, amely teljesen hazánkban van","Nagyobb része Ausztriában van","Szlovákiában folytatódik","A Kárpátok része"],e:"Hazánk egyetlen olyan nagytája, mely teljes egészében hazánkon belül van."},
+ {t:"D",q:"Mettől meddig húzódik a Dunántúli-középhegység?",o:["A Zala folyótól a Visegrádi-hegységig","A Balatontól a Dráváig","A Dunától a Bodrogig","A Fertőtől a Balatonig"],e:"A Zala folyótól a Visegrádi-hegységig (füzet: a Duna-kanyartól a Zaláig)."},
+ {t:"D",q:"Milyen irányban húzódik a Dunántúli-középhegység?",o:["Északkelet–délnyugat","Észak–dél","Kelet–nyugat","Északnyugat–délkelet"],e:"ÉK–DNY irányú."},
+ {t:"D",q:"Milyen hosszú a Dunántúli-középhegység?",o:["200 km","20 km","500 km","1000 km"],e:"200 km hosszú és 30–40 km széles."},
+ {t:"D",q:"Milyen széles a Dunántúli-középhegység?",o:["30–40 km","3–4 km","200 km","500 km"],e:"30–40 km széles."},
+ {t:"D",q:"Milyen magasak a középhegységek?",o:["500–1500 m","0–200 m","200–500 m","1500 m felett"],e:"500–1500 m."},
+ {t:"D",q:"Mi jellemzi a Dunántúli-középhegység felszínét?",o:["Lapos hegyhátak, lankás hegyoldalak, széles medencék","Éles, meredek csúcsok","Homokbuckák","Vulkáni kráterek"],e:"Lapos hegyhátak, lankás hegyoldalak, széles medencék."},
+ {t:"D",q:"Melyik NEM a Dunántúli-középhegység része?",o:["Mátra","Bakony","Vértes","Velencei-hegység"],e:"Bakony, Vértes, Velencei-hegység, Dunazug-hegység."},
+ {t:"D",q:"Melyik hegységek alkotják a Dunazug-hegységet?",o:["Gerecse, Pilis, Budai-hegység","Bakony, Vértes","Mátra, Bükk","Mecsek, Villányi-hegység"],e:"Gerecse, Pilis, Budai-hegység."},
+ {t:"D",q:"Mi a Dunántúli-középhegység legmagasabb pontja?",o:["Pilis-tető","Kékes","Írott-kő","Zengő"],e:"A Pilis-tető."},
+ {t:"D",q:"Milyen magas a Pilis-tető?",o:["756 m","882 m","1014 m","680 m"],e:"756 m."},
+ {t:"D",q:"Melyik hegységben van a Pilis-tető?",o:["Dunazug-hegység","Bakony","Vértes","Velencei-hegység"],e:"A Dunazug-hegységben."},
+ {t:"D",q:"Milyen a Dunántúli-középhegység éghajlata a környező tájakhoz képest?",o:["Hűvösebb és csapadékosabb","Melegebb és szárazabb","Ugyanolyan","Melegebb és csapadékosabb"],e:"A magasabban fekvő területek miatt hűvösebb és csapadékosabb."},
+ {t:"D",q:"Miért képződik sok csapadék a hegyekben?",o:["A nyugati szelek párás levegője felemelkedik és lehűl","Mert közel van a tenger","Mert sok a tó","Mert a nap jobban süt"],e:"A párás levegő felemelkedik, lehűl, a párából csapadék lesz."},
+ {t:"D",q:"Mi történik, ahogy egyre feljebb megyünk a hegyen?",o:["Csökken a hőmérséklet, nő a csapadék","Nő a hőmérséklet, csökken a csapadék","Nő a hőmérséklet és a csapadék","Semmi"],e:"Felfelé hidegebb a levegő és több a csapadék."},
+ {t:"D",q:"Milyen sorrendben követik egymást az erdők lentről felfelé?",o:["Tölgy – bükk – fenyő","Fenyő – bükk – tölgy","Bükk – tölgy – fenyő","Tölgy – fenyő – bükk"],e:"Tölgy, bükk, fenyő."},
+ {t:"D",q:"Milyen a nyár és a tél a Dunántúli-középhegységben?",o:["Nyár hűvös, tél hideg","Nyár forró, tél enyhe","Nyár és tél is meleg","Nyár száraz, tél esős"],e:"Nyár hűvös, tél hideg, a hótakaró tartósan megmarad."},
+ {t:"D",q:"Hol épültek a Dunántúli-középhegység települései?",o:["A tágas völgyekben","A hegycsúcsokon","A tavak közepén","Homokbuckákon"],e:"A hegyvidék tágas völgyeiben."},
+ {t:"D",q:"Mi a Balaton?",o:["Közép-Európa legnagyobb tava","Európa legnagyobb meleg vizű tava","Hazánk legnagyobb mesterséges tava","Hazánk 3. legnagyobb tava"],e:"Közép-Európa legnagyobb tava."},
+ {t:"D",q:"Milyen a Balaton északi partja?",o:["Mélyebb és hűvösebb a víz","Sekély, gyorsan felmelegszik","Nádas, mocsaras","Homokos sivatag"],e:"A víz mélyebb és hűvösebb, a széljárás kedvez a vitorlázásnak."},
+ {t:"D",q:"Mi a Balaton északi partjának központja?",o:["Balatonfüred","Siófok","Keszthely","Fonyód"],e:"Balatonfüred; nevezetes település Tihany."},
+ {t:"D",q:"Hányadik legnagyobb természetes állóvizünk a Velencei-tó?",o:["Harmadik","Első","Második","Ötödik"],e:"Hazánk harmadik legnagyobb természetes állóvize."},
+ {t:"D",q:"Honnan csodálható meg a Velencei-tó?",o:["A Bence-hegyi kilátóból","Az Írott-kőről","A Kékestetőről","A Misina-tetőről"],e:"A Bence-hegyi kilátóból."},
+ {t:"D",q:"Mi a Hévízi-tó?",o:["Európa legnagyobb meleg vizű tava","Közép-Európa legnagyobb tava","Hazánk legnagyobb mesterséges tava","Egy barlangi tó"],e:"Európa legnagyobb meleg vizű tava."},
+ {t:"D",q:"Milyen meleg nyáron a Hévízi-tó vize?",o:["30–34 °C","10–14 °C","20 °C","50 °C"],e:"30–34 °C."},
+ {t:"D",q:"Milyen betegségek gyógyítására javasolt a Hévízi-tó?",o:["Mozgásszervi betegségekre","Szembetegségekre","Fogfájásra","Megfázásra"],e:"Mozgásszervi betegségekre."},
+ {t:"D",q:"Mi a Hévízi-tó ritka növénye?",o:["Indiai tündérrózsa","Békaliliom","Boldogasszony papucsa","Légybangó"],e:"Az indiai tündérrózsa."},
+ {t:"D",q:"Melyik várost nevezik a királynék városának?",o:["Veszprém","Esztergom","Tatabánya","Székesfehérvár"],e:"Veszprémet."},
+ {t:"D",q:"Melyik szoborról ismert Tatabánya?",o:["A turulszoborról","A Miskahuszárról","Az Országalmáról","A Zsolnay-kútról"],e:"A hatalmas turulmadár szobráról."},
+ {t:"D",q:"Hol van Magyarország legnagyobb temploma, a bazilika?",o:["Esztergomban","Szegeden","Pécsett","Egerben"],e:"Esztergomban."},
+ {t:"D",q:"Hol áll a 13 méteres Miskahuszár szobor?",o:["Pákozdon","Tatán","Veszprémben","Esztergomban"],e:"Pákozdon, a huszárok hősiességének emlékére."},
+ {t:"D",q:"Melyik város vára áll az Öreg-tó partján?",o:["Tata","Eger","Sopron","Kőszeg"],e:"Tata."},
+ {t:"D",q:"Melyik két nemzeti park van a Dunántúli-középhegységben?",o:["Balaton-felvidéki és Duna–Ipoly","Őrségi és Fertő–Hanság","Aggteleki és Bükki","Hortobágyi és Kiskunsági"],e:"Balaton-felvidéki NP és Duna–Ipoly NP."},
+ {t:"D",q:"Melyik a Balaton-felvidéki Nemzeti Park érdekessége?",o:["Szentbékkállai kőtenger","Baradla-barlang","Fátyol-vízesés","Abaligeti-cseppkőbarlang"],e:"Hegyestű, szentbékkállai kőtenger, Tapolcai-tavasbarlang, Malom-tó."},
+ {t:"D",q:"Mi különleges a tapolcai Malom-tóban?",o:["Vize soha nem fagy be","Sós a vize","Forró a vize","Piros a vize"],e:"Vize soha nem fagy be."},
+ {t:"D",q:"Hogyan járható be a Tapolcai-tavasbarlang?",o:["Csónakkal","Kisvasúttal","Csak búvárruhában","Lifttel"],e:"Csónakkal, a város alatt."},
+ {t:"D",q:"Melyik a Duna–Ipoly Nemzeti Park dunántúli túrapontja?",o:["Pákozdi ingókövek","Hétvezér-forrás","Kis-Balaton","Anna-barlang"],e:"Pákozdi ingókövek, Vértesszőlősi Őstelep."},
+ {t:"D",q:"Melyik tó NEM a Dunántúli-középhegység állóvize?",o:["Fertő","Balaton","Velencei-tó","Hévízi-tó"],e:"Balaton, Velencei-tó, Hévízi-tó."},
+/* ÉSZAKI-KÖZÉPHEGYSÉG */
+ {t:"E",q:"Melyik nagy hegység vonulatának része az Északi-középhegység?",o:["Kárpátok","Alpok","Pireneusok","Mecsek"],e:"A Kárpátok vonulatának része."},
+ {t:"E",q:"Mettől meddig terjed az Északi-középhegység?",o:["A Dunántúli-középhegységtől a Bodrog folyóig","A Zalától a Visegrádi-hegységig","A Balatontól a Dráváig","A Siótól a keleti határig"],e:"A Dunántúli-középhegységtől a Bodrogig."},
+ {t:"E",q:"Hol folytatódik az Északi-középhegység a határon túl?",o:["Szlovákiában","Ausztriában","Romániában","Szlovéniában"],e:"Az északi határon átnyúlva Szlovákiában."},
+ {t:"E",q:"Mi köti össze a hegyvidéket az Alfölddel?",o:["Dombos táj a hegyekből lefolyó vizek hordalékából","Egy nagy tó","Homokbuckák","Egy csatorna"],e:"Dombos táj, a hegyekből lefolyó vizek hordalékából."},
+ {t:"E",q:"Melyik NEM az Északi-középhegység hegysége?",o:["Bakony","Börzsöny","Mátra","Zempléni-hegység"],e:"Visegrádi-hg., Börzsöny, Cserhát, Mátra, Bükk, Zempléni-hg."},
+ {t:"E",q:"Melyik az Északi-középhegység legkeletibb hegysége?",o:["Zempléni-hegység","Visegrádi-hegység","Börzsöny","Cserhát"],e:"A Zempléni-hegység, a Bodrognál."},
+ {t:"E",q:"Mi az Északi-középhegység (és hazánk) legmagasabb pontja?",o:["Kékes","Istállós-kő","Pilis-tető","Írott-kő"],e:"A Kékes, hazánk legmagasabb pontja."},
+ {t:"E",q:"Milyen magas a Kékes?",o:["1014 m","958 m","882 m","756 m"],e:"1014 m."},
+ {t:"E",q:"Melyik hegységben van a Kékes?",o:["Mátra","Bükk","Börzsöny","Zempléni-hegység"],e:"A Mátrában."},
+ {t:"E",q:"Mi áll Kékestetőn?",o:["TV-torony-kilátó","Vár","Bazilika","Kőkilátó a hét vezérrel"],e:"TV-torony-kilátó."},
+ {t:"E",q:"Melyik csúcs van a Bükkben?",o:["Istállós-kő","Kékes","Zengő","Írott-kő"],e:"Az Istállós-kő."},
+ {t:"E",q:"Mi a határvonal a két középhegység között?",o:["Nem a Duna, hanem a kőzeteik különböztetik meg őket","A Duna","A Balaton","A Tisza"],e:"A hegységeket alkotó kőzeteik különböztetik meg őket."},
+ {t:"E",q:"Melyik hegység van a Dunántúlon, mégis az Északi-középhegység része?",o:["Visegrádi-hegység","Bakony","Gerecse","Vértes"],e:"A Visegrádi-hegység: régen a Börzsönyhöz tartozott, a Duna vágta ketté."},
+ {t:"E",q:"Mi választotta ketté a Visegrádi-hegységet és a Börzsönyt?",o:["A Duna medrének mélyítése","Egy földrengés","A szél","Egy vulkán"],e:"A Duna folyamatosan mélyítette a medrét."},
+ {t:"E",q:"Melyik hazánk leghűvösebb nagytája?",o:["Északi-középhegység","Alpokalja","Kisalföld","Dunántúli-dombvidék"],e:"Az Északi-középhegység."},
+ {t:"E",q:"Miért alkalmas a vidék a téli sportokra?",o:["Gyakran vastag hótakaró alakul ki","Mert sok a tó","Mert meleg van","Mert sík a terület"],e:"Télen gyakran vastag hótakaró alakul ki."},
+ {t:"E",q:"Mi borítja a tájat a sok csapadék miatt?",o:["Összefüggő, nagy kiterjedésű erdők","Homokbuckák","Szántóföldek","Mocsarak"],e:"Összefüggő, nagy erdők."},
+ {t:"E",q:"Mi a fennsík?",o:["200 m-nél magasabban fekvő síkság","Egy nagyon magas csúcs","Egy mély völgy","Egy barlang"],e:"A 200 méternél magasabban fekvő síkság."},
+ {t:"E",q:"Melyik hegység tetején van az „Óriások asztala” fennsík?",o:["Bükk","Mátra","Börzsöny","Cserhát"],e:"A Bükk-fennsík."},
+ {t:"E",q:"Melyik barlang van az Aggteleki Nemzeti Parkban?",o:["Baradla","Anna-barlang","Abaligeti-barlang","Tapolcai-tavasbarlang"],e:"A Baradla barlang, cseppkövekkel."},
+ {t:"E",q:"Hol van a Fátyol-vízesés?",o:["A szilvásváradi Szalajka-völgyben","Lillafüreden","Hollókőn","Tapolcán"],e:"A Szalajka-völgyben (Bükki NP)."},
+ {t:"E",q:"Melyik barlang van Lillafüreden?",o:["Anna-barlang","Baradla","Abaligeti-barlang","Tapolcai-tavasbarlang"],e:"Az Anna-barlang (Bükki NP)."},
+ {t:"E",q:"Melyik nemzeti park NEM az Északi-középhegységben van?",o:["Őrségi Nemzeti Park","Aggteleki Nemzeti Park","Bükki Nemzeti Park","Duna–Ipoly Nemzeti Park"],e:"Aggteleki, Bükki, Duna–Ipoly."},
+ {t:"E",q:"Melyik két város híres bortermelő vidékek központja?",o:["Eger és Tokaj","Pécs és Siófok","Győr és Komárom","Szeged és Debrecen"],e:"Eger és Tokaj."},
+ {t:"E",q:"Mikor verte vissza Dobó István a törököt az egri várban?",o:["1552-ben","1848-ban","1526-ban","1903-ban"],e:"1552-ben."},
+ {t:"E",q:"Ki volt az egri vár kapitánya 1552-ben?",o:["Dobó István","Petőfi Sándor","Esterházy Pál","Zrínyi Miklós"],e:"Dobó István."},
+ {t:"E",q:"Melyik a térség legnagyobb és legnépesebb városa?",o:["Miskolc","Eger","Tokaj","Hollókő"],e:"Miskolc, a Bükk keleti lábánál."},
+ {t:"E",q:"Mi található Miskolcon?",o:["Barlangfürdő (Miskolctapolca) és diósgyőri vár","Esterházy-kastély","Zsolnay-negyed","Hévízi-tó"],e:"Miskolctapolcai barlangfürdő, diósgyőri vár, Lillafüred."},
+ {t:"E",q:"Mit őriznek Hollókő lakói?",o:["A régi palóc szokásokat","A török hagyományokat","A római romokat","A halászat hagyományát"],e:"A palóc szokásokat és népviseletet."},
+ {t:"E",q:"Melyik vármegyében van Hollókő?",o:["Nógrád","Heves","Borsod-Abaúj-Zemplén","Pest"],e:"Nógrád vármegyében."},
+ {t:"E",q:"Melyik az Északi-középhegység folyója?",o:["Sajó","Rába","Zala","Marcal"],e:"Sajó, Hernád, Bodrog, Zagyva."},
+ {t:"E",q:"Hol termesztenek szőlőt az Északi-középhegységben (füzet)?",o:["A hegyek déli lejtőin","Az északi lejtőkön","A csúcsokon","A folyók árterén"],e:"A hegyek déli lejtőin."},
+/* TÉRKÉP, TÁVOLSÁG */
+ {t:"G",q:"Hány nagytájra osztjuk Magyarországot?",o:["6","3","4","8"],e:"6 nagytájra."},
+ {t:"G",q:"Melyik NEM nagytáj?",o:["Mezőföld","Alpokalja","Kisalföld","Dunántúli-dombvidék"],e:"A Mezőföld az Alföld egyik része."},
+ {t:"G",q:"Mi árulja el egy nagytáj jellemző domborzati formáját?",o:["A neve és a térképen használt színe","A legnagyobb városa","A nemzeti parkja","A folyóinak száma"],e:"A nagytáj neve és a térképen használt színe."},
+ {t:"G",q:"Mi a légvonalban mért távolság?",o:["A két pontot összekötő egyenes vonal hossza","A kanyargós út hossza","A folyó hossza","A repülési idő"],e:"Mintha egyenesen repülnénk: ez a legrövidebb út."},
+ {t:"G",q:"Mi a tényleges távolság?",o:["A bejárható, kanyargós út hossza","A légvonal","A két város közti idő","A térkép szélessége"],e:"A kanyargós út hossza, általában több a légvonalnál."},
+ {t:"G",q:"Melyik szokott hosszabb lenni?",o:["A tényleges távolság","A légvonal","Mindig egyformák","A légvonal kétszerese mindig"],e:"Az akadályokat (hegyek, völgyek, kanyarok) ki kell kerülni."},
+ {t:"G",q:"Mivel mérjük a térképen a tényleges távolságot?",o:["Fonaldarabbal","Papírcsíkkal egyenesen","Hőmérővel","Iránytűvel"],e:"Fonalat igazítunk végig az úton, majd a vonalas mértékre tesszük."},
+ {t:"G",q:"Mivel mérjük a légvonalat a térképen?",o:["Papírcsíkkal vagy vonalzóval","Fonallal","Gördülő távolságmérővel","Iránytűvel"],e:"Papírcsíkkal vagy vonalzóval."},
+ {t:"G",q:"Mi a vonalas mérték?",o:["A méretarány rajzos ábrázolása","Egy vonalzó fajta","A légvonal másik neve","A térkép jelmagyarázata"],e:"A méretarány rajzos ábrázolása, vonalzóhoz hasonló beosztás."},
+ {t:"G",q:"A könyv vonalas mértékén mekkora távolság egy beosztás?",o:["10 km","1 km","50 km","100 km"],e:"0–50 km, egy beosztás 10 km."},
+ {t:"G",q:"Mit jelent az 1:500 méretarány?",o:["1 cm a térképen 500 cm (5 m) a valóságban","1 cm = 500 km","500 cm a térképen 1 cm a valóságban","1 m = 500 m"],e:"„Egy az ötszázhoz”: 1 cm = 500 cm = 5 m."},
+ {t:"G",q:"Mivel mérik a kanyargós utak hosszát a szabadban?",o:["Gördülő távolságmérővel","Hőmérővel","Szélmérővel","Iránytűvel"],e:"Gördülő távolságmérővel."},
+ {t:"G",q:"Mit jelent a „mi” rövidítés a távolságoknál?",o:["Mérföld","Méter","Milliméter","Mikrométer"],e:"Mérföld, amit Angliában és az USA-ban használnak."},
+/* MELYIK TÁJ? */
+ {t:"V",a:"P",q:"Melyik a legcsapadékosabb nagytáj?",e:"Az Alpokalja."},
+ {t:"V",a:"A",q:"Melyik a legmelegebb, legszárazabb nagytáj?",e:"Az Alföld."},
+ {t:"V",a:"A",q:"Melyik a legnagyobb területű nagytáj?",e:"Az Alföld."},
+ {t:"V",a:"E",q:"Melyik a leghűvösebb nagytáj?",e:"Az Északi-középhegység."},
+ {t:"V",a:"K",q:"Melyik a legszelesebb nagytáj a könyv szerint?",e:"A Kisalföld."},
+ {t:"V",a:"D",q:"Melyik nagytáj van teljes egészében hazánkban?",e:"A Dunántúli-középhegység."},
+ {t:"V",a:"E",q:"Melyik nagytáj a Kárpátok része?",e:"Az Északi-középhegység."},
+ {t:"V",a:"P",q:"Melyik nagytáj az Alpok keleti nyúlványa?",e:"Az Alpokalja."},
+ {t:"V",a:"E",q:"Hol van a Kékes (1014 m)?",e:"Mátra, Északi-középhegység."},
+ {t:"V",a:"P",q:"Hol van az Írott-kő (882 m)?",e:"Kőszegi-hegység, Alpokalja."},
+ {t:"V",a:"D",q:"Hol van a Pilis-tető (756 m)?",e:"Dunazug-hegység, Dunántúli-középhegység."},
+ {t:"V",a:"S",q:"Hol van a Zengő (680 m)?",e:"Mecsek, Dunántúli-dombvidék."},
+ {t:"V",a:"E",q:"Hol van az Istállós-kő?",e:"Bükk, Északi-középhegység."},
+ {t:"V",a:"D",q:"Melyik nagytájhoz tartozó állóvíz a Balaton a könyv szerint?",e:"A Dunántúli-középhegység állóvize (a déli part a dombvidékhez ér)."},
+ {t:"V",a:"D",q:"Hol van a Hévízi-tó?",e:"A Dunántúli-középhegység állóvize."},
+ {t:"V",a:"D",q:"Hol van a Velencei-tó?",e:"A Dunántúli-középhegység állóvize."},
+ {t:"V",a:"K",q:"Hol van a Fertő?",e:"A Kisalföldön."},
+ {t:"V",a:"A",q:"Hol van a Tisza-tó?",e:"Az Alföld északi részén."},
+ {t:"V",a:"S",q:"Hol van a Kis-Balaton?",e:"A Dunántúli-dombvidéken."},
+ {t:"V",a:"P",q:"Hol van a Hétvezér-forrás?",e:"Kőszegi-hegység, Alpokalja."},
+ {t:"V",a:"P",q:"Hol van az Őrségi Nemzeti Park?",e:"Alpokalja."},
+ {t:"V",a:"E",q:"Hol van az Aggteleki Nemzeti Park?",e:"Északi-középhegység."},
+ {t:"V",a:"E",q:"Hol van a Bükki Nemzeti Park?",e:"Északi-középhegység."},
+ {t:"V",a:"A",q:"Hol van a Hortobágyi Nemzeti Park?",e:"Alföld."},
+ {t:"V",a:"K",q:"Hol van a Fertő–Hanság Nemzeti Park?",e:"Kisalföld."},
+ {t:"V",a:"D",q:"Hol van a Tapolcai-tavasbarlang?",e:"Balaton-felvidéki NP, Dunántúli-középhegység."},
+ {t:"V",a:"S",q:"Hol van az Abaligeti-cseppkőbarlang?",e:"Duna–Dráva NP, Dunántúli-dombvidék."},
+ {t:"V",a:"E",q:"Hol van a Baradla-barlang?",e:"Aggteleki NP, Északi-középhegység."},
+ {t:"V",a:"K",q:"Hol van a Szigetköz?",e:"A Kisalföldön."},
+ {t:"V",a:"A",q:"Hol vannak homokbuckák?",e:"Az Alföldön."},
+ {t:"V",a:"A",q:"Hol látható nyaranta a tiszavirágzás?",e:"Az Alföldön, a Tiszán és mellékfolyóin."},
+ {t:"V",a:"S",q:"Hol van a Kápolnapusztai Bivalyrezervátum?",e:"Kis-Balaton, Dunántúli-dombvidék."},
+ {t:"V",a:"S",q:"Hol készül a Zsolnay porcelán?",e:"Pécsett, a Dunántúli-dombvidéken."},
+ {t:"V",a:"E",q:"Hol van az egri vár?",e:"Egerben, az Északi-középhegységben."},
+ {t:"V",a:"K",q:"Hol van az Esterházy-kastély (Fertőd)?",e:"Kisalföld."},
+ {t:"V",a:"D",q:"Hol van az esztergomi bazilika?",e:"Dunántúli-középhegység."},
+ {t:"V",a:"A",q:"Hol van a szegedi Dóm?",e:"Alföld, Duna–Tisza köze."},
+ {t:"V",a:"E",q:"Hol van Hollókő?",e:"Északi-középhegység."},
+ {t:"V",a:"E",q:"Hol van Tokaj, a bortermelő vidék központja?",e:"Északi-középhegység."},
+ {t:"V",a:"S",q:"Hol van Pécs?",e:"A Mecsek lábánál, a Dunántúli-dombvidéken."},
+ {t:"V",a:"S",q:"Hol van Siófok?",e:"A Balaton déli partján, a Dunántúli-dombvidéken."},
+ {t:"V",a:"D",q:"Hol van Balatonfüred?",e:"A Balaton északi partján, a Dunántúli-középhegységben."},
+ {t:"V",a:"P",q:"Hol van Szombathely?",e:"Alpokalja."},
+ {t:"V",a:"P",q:"Hol van Sopron?",e:"Alpokalja."},
+ {t:"V",a:"D",q:"Hol van Veszprém?",e:"Dunántúli-középhegység."},
+ {t:"V",a:"D",q:"Hol van Tatabánya?",e:"Dunántúli-középhegység."},
+ {t:"V",a:"E",q:"Hol van Miskolc?",e:"Északi-középhegység."},
+ {t:"V",a:"A",q:"Hol van Debrecen?",e:"Alföld, Tiszántúl."},
+ {t:"V",a:"A",q:"Hol van Székesfehérvár?",e:"Alföld, Mezőföld."},
+ {t:"V",a:"K",q:"Hol van Győr?",e:"Kisalföld."},
+ {t:"V",a:"K",q:"Hol van Mosonmagyaróvár?",e:"Kisalföld."},
+ {t:"V",a:"S",q:"Hol van Nagykanizsa?",e:"Dunántúli-dombvidék (Zala vármegye)."},
+ {t:"V",a:"D",q:"Melyik tájhoz tartozik a Bakony?",e:"Dunántúli-középhegység."},
+ {t:"V",a:"E",q:"Melyik tájhoz tartozik a Mátra?",e:"Északi-középhegység."},
+ {t:"V",a:"S",q:"Melyik tájhoz tartozik a Mecsek?",e:"Dunántúli-dombvidék."},
+ {t:"V",a:"P",q:"Melyik tájhoz tartozik a Kőszegi-hegység?",e:"Alpokalja."},
+ {t:"V",a:"E",q:"Melyik tájhoz tartozik a Visegrádi-hegység?",e:"Északi-középhegység (a kőzetei miatt)."},
+ {t:"V",a:"S",q:"Melyik tájhoz tartozik a Zalai-dombság?",e:"Dunántúli-dombvidék."},
+ {t:"V",a:"E",q:"Melyik táj folyója a Sajó és a Hernád?",e:"Északi-középhegység."},
+ {t:"V",a:"K",q:"Melyik táj folyója a Rábca és a Marcal?",e:"Kisalföld."},
+ {t:"V",a:"S",q:"Melyik táj terjed a Balatontól a Dráváig?",e:"Dunántúli-dombvidék."},
+ {t:"V",a:"E",q:"Melyik táj terjed a Bodrog folyóig?",e:"Északi-középhegység."}
+];
+
+/* ---------- KIKÉRDEZÉS ---------- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sel=new Set(ALL),N=20,list=[],i=0,score=0,missed=[];
+const card=document.getElementById("card");
+
+document.getElementById("tajak").innerHTML=
+  `<button class="taj all V" id="f-all" aria-pressed="true">Mind</button>`+
+  ALL.map(k=>`<button class="taj ${k}" id="f-${k}" data-t="${k}" aria-pressed="true">${T[k]}</button>`).join("");
+
+function prep(x){
+  if(x.t==="V"){
+    let others=shuf(TAJ.filter(k=>k!==x.a&&sel.has(k))).slice(0,3);
+    if(others.length<3) others.push(...shuf(TAJ.filter(k=>k!==x.a&&!others.includes(k))).slice(0,3-others.length));
+    return {...x,opts:shuf([x.a,...others]).map(k=>T[k]),correct:T[x.a],home:x.a};
+  }
+  return {...x,opts:shuf(x.o),correct:x.o[0],home:x.t};
+}
+function start(pool){
+  let base;
+  if(pool) base=shuf(pool).map(prep);
+  else{
+    const tsel=TAJ.filter(k=>sel.has(k));
+    let b=Q.filter(x=>x.t==="V"?(tsel.length>1&&sel.has(x.a)):sel.has(x.t));
+    b=shuf(b); if(N) b=b.slice(0,N);
+    base=b.map(prep);
+  }
+  list=base;i=0;score=0;missed=[];
+  if(!list.length){card.innerHTML=`<p class="empty">Jelölj be legalább egy témát a kezdéshez.</p>`;return}
+  show();
+}
+function show(){
+  const x=list[i];
+  card.innerHTML=`
+    <div class="meta"><span class="chip ${x.t}">${T[x.t]}</span><span>${i+1} / ${list.length} · ✓ ${score}</span></div>
+    <div class="bar"><i style="width:${i/list.length*100}%"></i></div>
+    <h2 class="q">${esc(x.q)}</h2>
+    <div class="opts">${x.opts.map((o,k)=>`<button class="opt" id="o${k}" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>
+    <div id="after"></div>`;
+  card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function answer(k){
+  const x=list[i],ok=x.opts[k]===x.correct;
+  card.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;
+    if(x.opts[j]===x.correct)b.classList.add("ok");else if(j===k)b.classList.add("no");});
+  x.ok=ok; if(ok)score++;else missed.push(x);
+  const last=i===list.length-1;
+  document.getElementById("after").innerHTML=`
+    <div class="fb ${ok?"ok":"no"}"><strong>${ok?"Helyes!":"Nem egészen."}</strong>${esc(x.e)}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="next">${last?"Eredmény":"Következő"}</button></div>`;
+  const n=document.getElementById("next");n.onclick=()=>{last?result():(i++,show())};n.focus();
+}
+function result(){
+  const pct=Math.round(score/list.length*100);
+  const jegy=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1;
+  const msg=["","Még gyakorolj egy kicsit!","Gyakorolj még, menni fog!","Közepes, a hibákat nézd át!","Szép munka!","Kiváló, ezt tudod!"][jegy];
+  const per=ALL.map(k=>{const xs=list.filter(x=>x.home===k);return {k,n:xs.length,g:xs.filter(x=>x.ok).length}}).filter(r=>r.n);
+  card.innerHTML=`
+    <div class="meta"><span>Eredmény</span><span>${list.length} kérdés</span></div>
+    <p class="big">${score} / ${list.length}</p>
+    <p style="margin:0"><strong>${pct}%</strong> · becsült jegy: <strong>${jegy}</strong> · ${msg}</p>
+    ${per.length>1?`<ul class="per">${per.map(r=>`<li class="${r.k}"><span>${T[r.k]}</span><span class="n">${r.g}/${r.n}</span><div class="m"><i style="width:${r.g/r.n*100}%"></i></div></li>`).join("")}</ul>`:""}
+    ${missed.length?`<h3 style="margin:8px 0 0">Ezeket nézd át</h3>
+    <ul class="miss">${missed.map(m=>`<li>${esc(m.q)}<span>${esc(m.correct)}</span></li>`).join("")}</ul>`:""}
+    <div class="row">${missed.length?`<button class="btn" id="retry">Hibásak újra (${missed.length})</button>`:""}
+    <button class="btn ${missed.length?"ghost":""}" id="again">Új kör</button></div>`;
+  const r=document.getElementById("retry");
+  if(r){const m=missed.map(({opts,correct,home,ok,...rest})=>rest);r.onclick=()=>start(m);}
+  document.getElementById("again").onclick=()=>start();
+}
+function syncTabs(){
+  document.querySelectorAll(".taj[data-t]").forEach(b=>b.setAttribute("aria-pressed",sel.has(b.dataset.t)));
+  document.getElementById("f-all").setAttribute("aria-pressed",sel.size===ALL.length);
+}
+document.querySelectorAll("#tajak .taj").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.t;
+  if(!t) sel=new Set(ALL);
+  else if(sel.size===ALL.length) sel=new Set([t]);
+  else sel.has(t)?sel.delete(t):sel.add(t);
+  syncTabs(); start();
+});
+document.querySelectorAll("#len button").forEach(b=>b.onclick=()=>{
+  N=+b.dataset.n;
+  document.querySelectorAll("#len button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  start();
+});
+
+/* ---------- ÖSSZEFOGLALÓ RENDER ---------- */
+document.getElementById("jump").innerHTML=[...TAJ,"G"].map(k=>`<a class="taj ${k}" href="#t-${k}">${T[k]}</a>`).join("");
+document.getElementById("rec").innerHTML=REC.map(([l,k])=>`<tr class="${k}"><td>${esc(l)}</td><td>${T[k]}</td></tr>`).join("");
+document.getElementById("peaks").innerHTML=PEAKS.map(([n,h,m,k])=>`<li class="${k}"><span><strong>${n}</strong> <small>${h} · ${T[k]}</small></span><span class="h">${m} m</span><div class="m"><i style="width:${m/1014*100}%"></i></div></li>`).join("");
+document.getElementById("cards").innerHTML=TAJ.map(k=>`
+  <article class="tcard ${k}" id="t-${k}">
+    <h2>${T[k]}</h2>
+    <p class="lead">${esc(SUM[k].lead)}</p>
+    <dl class="facts">${SUM[k].f.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+    <button class="btn" data-quiz="${k}">Kikérdezés ebből</button>
+  </article>`).join("")+`<p class="note">A „füzet” jelölésű sorok a füzetlapokból valók, a többi a tankönyvből.</p>`;
+document.querySelectorAll("[data-quiz]").forEach(b=>b.onclick=()=>{sel=new Set([b.dataset.quiz]);syncTabs();setView("kikerdezes");start();window.scrollTo(0,0)});
+document.querySelectorAll("#jump a").forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
+
+/* ---------- NÉZETEK ---------- */
+function setView(v){
+  const q=v!=="osszefoglalo";
+  document.getElementById("quiz").hidden=!q;
+  document.getElementById("sum").hidden=q;
+  document.getElementById("v-quiz").setAttribute("aria-pressed",q);
+  document.getElementById("v-sum").setAttribute("aria-pressed",!q);
+  try{history.replaceState(null,"","#"+(q?"kikerdezes":"osszefoglalo"))}catch(e){}
+}
+document.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{setView(b.dataset.v);window.scrollTo(0,0)});
+setView(location.hash==="#osszefoglalo"?"osszefoglalo":"kikerdezes");
+syncTabs();start();
+}
+</script>
+</body>
+</html>
