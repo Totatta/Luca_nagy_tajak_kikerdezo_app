@@ -536,6 +536,51 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let sel=new Set(ALL),N=20,list=[],i=0,score=0,missed=[];
 const card=document.getElementById("card");
 
+/* ---------- MENTÉS (a böngészőben, minden válasz után) ---------- */
+const KEY="tajak-kikerdezo-kor-v1";
+const done=()=>list.filter(x=>x.ok!==undefined).length;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({list,i,score,sel:[...sel],N,at:Date.now()}))}catch(e){}
+}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+function loadSave(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(s&&Array.isArray(s.list)&&s.list.length&&s.list.some(x=>x.ok!==undefined)&&s.list.some(x=>x.ok===undefined))return s;
+  }catch(e){}
+  return null;
+}
+function restore(s){
+  list=s.list;score=s.score;missed=list.filter(x=>x.ok===false);
+  i=list.findIndex(x=>x.ok===undefined); if(i<0)i=list.length-1;
+  sel=new Set(s.sel);N=s.N;syncTabs();syncLen();show();
+}
+function syncLen(){document.querySelectorAll("#len button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.n===N))}
+function resumePrompt(s){
+  const d=s.list.filter(x=>x.ok!==undefined).length,g=s.list.filter(x=>x.ok).length;
+  const when=new Date(s.at).toLocaleString("hu-HU",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  card.innerHTML=`
+    <div class="meta"><span>Félbehagyott kör</span><span>${esc(when)}</span></div>
+    <p class="big">${d} / ${s.list.length}</p>
+    <p style="margin:0">Ennyi kérdésre válaszoltál már, ebből <strong>${g}</strong> lett helyes. Folytatod onnan, ahol abbahagytad?</p>
+    <div class="row"><button class="btn" id="res-yes">Folytatom</button><button class="btn ghost" id="res-no">Új kört kezdek</button></div>`;
+  document.getElementById("res-yes").onclick=()=>restore(s);
+  document.getElementById("res-no").onclick=()=>{clearSave();start()};
+  document.getElementById("res-yes").focus();
+}
+/* Kör közben a témaváltás előbb rákérdez, hogy ne vesszen el véletlenül az állás */
+function guard(fn){
+  const d=done();
+  if(!(d>0&&d<list.length)){fn();return}
+  card.innerHTML=`
+    <div class="meta"><span>Biztosan?</span><span>${d} / ${list.length}</span></div>
+    <h2 class="q">Új kört kezdesz?</h2>
+    <p style="margin:0">A mostani körben ${d} kérdésnél tartasz. Ha újat kezdesz, ez az állás elvész.</p>
+    <div class="row"><button class="btn" id="g-no">Mégse, folytatom</button><button class="btn ghost" id="g-yes">Igen, új kör</button></div>`;
+  document.getElementById("g-no").onclick=()=>{syncTabs();syncLen();i=list.findIndex(x=>x.ok===undefined);show()};
+  document.getElementById("g-yes").onclick=fn;
+  document.getElementById("g-no").focus();
+}
+
 document.getElementById("tajak").innerHTML=
   `<button class="taj all V" id="f-all" aria-pressed="true">Mind</button>`+
   ALL.map(k=>`<button class="taj ${k}" id="f-${k}" data-t="${k}" aria-pressed="true">${T[k]}</button>`).join("");
@@ -559,7 +604,7 @@ function start(pool){
   }
   list=base;i=0;score=0;missed=[];
   if(!list.length){card.innerHTML=`<p class="empty">Jelölj be legalább egy témát a kezdéshez.</p>`;return}
-  show();
+  save();show();
 }
 function show(){
   const x=list[i];
@@ -570,6 +615,7 @@ function show(){
     <div class="opts">${x.opts.map((o,k)=>`<button class="opt" id="o${k}" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="after"></div>`;
   card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  card.insertAdjacentHTML("beforeend",`<p class="note" style="margin:0">Az állás minden válasz után mentődik, kilépés után is folytatható.</p>`);
 }
 function answer(k){
   const x=list[i],ok=x.opts[k]===x.correct;
@@ -577,6 +623,7 @@ function answer(k){
     if(x.opts[j]===x.correct)b.classList.add("ok");else if(j===k)b.classList.add("no");});
   x.ok=ok; if(ok)score++;else missed.push(x);
   const last=i===list.length-1;
+  if(last)clearSave();else save();
   document.getElementById("after").innerHTML=`
     <div class="fb ${ok?"ok":"no"}"><strong>${ok?"Helyes!":"Nem egészen."}</strong>${esc(x.e)}</div>
     <div class="row" style="margin-top:12px"><button class="btn" id="next">${last?"Eredmény":"Következő"}</button></div>`;
@@ -604,18 +651,16 @@ function syncTabs(){
   document.querySelectorAll(".taj[data-t]").forEach(b=>b.setAttribute("aria-pressed",sel.has(b.dataset.t)));
   document.getElementById("f-all").setAttribute("aria-pressed",sel.size===ALL.length);
 }
-document.querySelectorAll("#tajak .taj").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("#tajak .taj").forEach(b=>b.onclick=()=>guard(()=>{
   const t=b.dataset.t;
   if(!t) sel=new Set(ALL);
   else if(sel.size===ALL.length) sel=new Set([t]);
   else sel.has(t)?sel.delete(t):sel.add(t);
   syncTabs(); start();
-});
-document.querySelectorAll("#len button").forEach(b=>b.onclick=()=>{
-  N=+b.dataset.n;
-  document.querySelectorAll("#len button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  start();
-});
+}));
+document.querySelectorAll("#len button").forEach(b=>b.onclick=()=>guard(()=>{
+  N=+b.dataset.n; syncLen(); start();
+}));
 
 /* ---------- ÖSSZEFOGLALÓ RENDER ---------- */
 document.getElementById("jump").innerHTML=[...TAJ,"G"].map(k=>`<a class="taj ${k}" href="#t-${k}">${T[k]}</a>`).join("");
@@ -628,7 +673,7 @@ document.getElementById("cards").innerHTML=TAJ.map(k=>`
     <dl class="facts">${SUM[k].f.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
     <button class="btn" data-quiz="${k}">Kikérdezés ebből</button>
   </article>`).join("")+`<p class="note">A „füzet” jelölésű sorok a füzetlapokból valók, a többi a tankönyvből.</p>`;
-document.querySelectorAll("[data-quiz]").forEach(b=>b.onclick=()=>{sel=new Set([b.dataset.quiz]);syncTabs();setView("kikerdezes");start();window.scrollTo(0,0)});
+document.querySelectorAll("[data-quiz]").forEach(b=>b.onclick=()=>{setView("kikerdezes");window.scrollTo(0,0);guard(()=>{sel=new Set([b.dataset.quiz]);syncTabs();start()})});
 document.querySelectorAll("#jump a").forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
 
 /* ---------- NÉZETEK ---------- */
@@ -642,7 +687,8 @@ function setView(v){
 }
 document.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{setView(b.dataset.v);window.scrollTo(0,0)});
 setView(location.hash==="#osszefoglalo"?"osszefoglalo":"kikerdezes");
-syncTabs();start();
+syncTabs();
+{const s=loadSave(); if(s) resumePrompt(s); else start();}
 }
 </script>
 </body>
